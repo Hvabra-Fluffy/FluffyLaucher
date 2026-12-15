@@ -1,6 +1,6 @@
 [package]
 name = "fluffy"
-version = "0.2.3"
+version = "0.2.4"
 description = "Fluffy — лаунчер Minecraft в стиле Modrinth App"
 authors = ["Fluffy"]
 edition = "2021"
