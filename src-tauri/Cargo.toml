@@ -1,0 +1,46 @@
+[package]
+name = "fluffy"
+version = "0.2.0"
+description = "Fluffy — лаунчер Minecraft в стиле Modrinth App"
+authors = ["Fluffy"]
+edition = "2021"
+rust-version = "1.85"
+
+[[bin]]
+name = "Fluffy"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-updater = "2.9.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "sync", "time", "process", "io-util"] }
+reqwest = { version = "0.12", features = ["json"] }
+sha1 = "0.10"
+url = "2"
+discord-rich-presence = "1.1.0"
+sysinfo = "0.35"
+
+# Ядро запуска: лицензия/offline, все загрузчики, Modrinth, .mrpack,
+# параллельные загрузки, события и автозагрузка Java (Temurin).
+lighty-launcher = { version = "26.11", features = [
+    "vanilla",
+    "fabric",
+    "forge",
+    "neoforge",
+    "quilt",
+    "modrinth",
+    "events",
+    "keyring",
+    "tracing",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

@@ -1,0 +1,22 @@
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Сборки и файлы релиза
+Fluffy.exe
+Fluffy_*.exe
+*.exe.sig
+release/
+latest.json
+fluffy.png
+fluffy-icon.png
+fluffy-icon.ico
+
+# Служебные папки
+.cloud-attachments/
+.freebuff/
+experiments/
+
+# ОС
+.DS_Store
+Thumbs.db

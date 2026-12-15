@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fluffy</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-theme="dark">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/logo.svg" alt="Fluffy" class="brand-logo" />
+          <div>
+            <div class="brand-name">Fluffy</div>
+            <div class="brand-sub">Minecraft Launcher</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-view="instances">Мои сборки</button>
+          <button class="nav-btn" data-view="mods">Моды</button>
+          <button class="nav-btn" data-view="settings">Настройки</button>
+          <button class="nav-btn" data-view="server">Сервер</button>
+        </nav>
+
+        <div class="side-head">
+          <span>Сборки</span>
+          <button id="btn-new-instance" class="icon-btn" title="Новая сборка" aria-label="Новая сборка">+</button>
+        </div>
+        <div id="instance-list" class="instance-list"></div>
+
+        <div class="sidebar-footer">
+          <div id="account-chip" class="account-chip">Гость</div>
+          <button id="btn-theme" class="ghost-btn">Сменить тему</button>
+          <div class="footer-note">Fluffy • v<span id="footer-version">0.0.0</span></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="view-instances" class="view">
+          <header class="page-head">
+            <div>
+              <h1 id="greeting">Привет!</h1>
+              <p class="muted" id="greeting-sub">Fluffy готов собрать вашу игру.</p>
+            </div>
+            <button id="btn-new-instance-2" class="primary-btn">Новая сборка</button>
+          </header>
+
+          <div id="active-instance"></div>
+          <div id="instances-empty" class="empty card" hidden>
+            <h2>Сборок пока нет</h2>
+            <p class="muted">Создайте первую сборку: выберите версию Minecraft, загрузчик и память.</p>
+            <button id="btn-first-instance" class="primary-btn">Создать сборку</button>
+          </div>
+          <div class="grid" id="instance-grid"></div>
+        </section>
+
+        <section id="view-mods" class="view" hidden>
+          <header class="page-head">
+            <div>
+              <h1>Моды</h1>
+              <p class="muted">Поиск и установка модов из Modrinth в выбранную сборку.</p>
+            </div>
+            <select id="mods-instance" class="select" aria-label="Сборка"></select>
+          </header>
+
+          <div class="card search-card">
+            <div class="row" style="margin-bottom:8px;gap:8px;align-items:center">
+              <span class="muted" style="font-size:13px">Источник:</span>
+              <button class="ghost-btn small" type="button" data-action="set-mods-provider" data-provider="modrinth">Modrinth</button>
+              <button class="ghost-btn small" type="button" data-action="set-mods-provider" data-provider="curseforge">CurseForge</button>
+            </div>
+            <div class="row" style="margin-bottom:8px;gap:8px;align-items:center">
+              <span class="muted" style="font-size:13px">Тип:</span>
+              <button class="ghost-btn small" type="button" data-action="set-mods-content-type" data-type="mod">Моды</button>
+              <button class="ghost-btn small" type="button" data-action="set-mods-content-type" data-type="modpack">Сборки</button>
+              <button class="ghost-btn small" type="button" data-action="set-mods-content-type" data-type="resourcepack">Текстурпаки</button>
+              <button class="ghost-btn small" type="button" data-action="set-mods-content-type" data-type="datapack">Датапаки</button>
+            </div>
+            <div class="row" style="margin-bottom:8px;gap:8px;align-items:center">
+              <span class="muted" style="font-size:13px">Minecraft:</span>
+              <select id="mods-mc-version" class="select compact" aria-label="Версия Minecraft"></select>
+              <span class="muted" style="font-size:13px">Загрузчик:</span>
+              <select id="mods-loader" class="select compact" aria-label="Загрузчик">
+                <option value="fabric">Fabric</option>
+                <option value="quilt">Quilt</option>
+                <option value="forge">Forge</option>
+                <option value="neoforge">NeoForge</option>
+              </select>
+            </div>
+            <div class="row">
+              <input id="mod-search" class="input" type="search" placeholder="Sodium, Iris, JEI…" autocomplete="off" />
+              <button id="btn-search" class="primary-btn">Искать</button>
+            </div>
+            <p class="hint" id="mods-hint"></p>
+          </div>
+
+          <div id="mod-results" class="grid"></div>
+
+          <section class="card section-card">
+            <div class="section-head">
+              <h2>Установленные моды</h2>
+              <button id="btn-check-updates" class="ghost-btn">Проверить обновления</button>
+            </div>
+            <div id="installed-mods" class="list"></div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head">
+              <h2>Модпак из Modrinth</h2>
+            </div>
+            <p class="hint">
+              Вставьте ссылку на .mrpack — Fluffy скачает файлы и overrides через lighty-launcher.
+              Моды внутри модпака ставит сам lighty, поэтому в списке выше они не появятся.
+            </p>
+            <div class="row">
+              <input id="mrpack-url" class="input" placeholder="https://cdn.modrinth.com/data/…/pack.mrpack" />
+              <button id="btn-import-mrpack" class="primary-btn">Импорт</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-server" class="view" hidden>
+          <header class="page-head">
+            <div>
+              <h1>Сервер</h1>
+              <p class="muted">Fluffy Vanilla сервер — ванильное выживание от создателя этого лаунчера.</p>
+            </div>
+          </header>
+          <section class="card section-card">
+            <div class="section-head"><h2>Fluffy Vanilla</h2></div>
+            <p class="hint">Ванильное выживание от создателя этого лаунчера.</p>
+            <p class="hint">Чтобы начать играть, перейдите в Discord:</p>
+            <div class="row">
+              <span class="hint break">https://discord.gg/KY776V9HWg</span>
+              <button id="btn-open-discord" class="primary-btn" type="button">Перейти</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-settings" class="view" hidden>
+          <header class="page-head">
+            <div>
+              <h1>Настройки</h1>
+              <p class="muted">Аккаунт, внешний вид, Java и обновления модов.</p>
+            </div>
+          </header>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Аккаунт</h2></div>
+            <p class="hint">Offline-ник: 3–16 символов, латиница, цифры и _. Пароль не нужен и не сохраняется.</p>
+            <div class="row">
+              <input id="account-name" class="input" placeholder="PlayerName" maxlength="16" />
+              <button id="btn-add-account" class="primary-btn">Добавить offline</button>
+              <button id="btn-microsoft" class="ghost-btn">Вход Microsoft</button>
+            </div>
+            <div id="ms-code-box" class="hint" hidden></div>
+            <label class="stack" style="margin-top:8px">Client ID приложения Azure AD для входа Microsoft (необязательно, по умолчанию встроенный)
+              <input id="set-ms-client-id" class="input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+            </label>
+            <div id="accounts-list" class="list"></div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Внешний вид</h2></div>
+            <div class="form-grid">
+              <label>Тема
+                <select id="set-theme" class="select"></select>
+              </label>
+              <label>Затемнение фона: <span id="bg-dim-value">20</span>%
+                <input id="set-bg-dim" class="range" type="range" min="0" max="60" step="5" value="20" />
+              </label>
+              <label>Прозрачность интерфейса: <span id="ui-opacity-value">75</span>%
+                <input id="set-ui-opacity" class="range" type="range" min="0" max="100" step="5" value="75" />
+              </label>
+              <label>Затемнение текста: <span id="text-darken-value">0</span>%
+                <input id="set-text-darken" class="range" type="range" min="0" max="100" step="5" value="0" />
+              </label>
+            </div>
+            <div id="custom-theme-block" class="form-grid" hidden>
+              <label>Цвет акцента
+                <input id="set-accent-color" class="input" type="color" value="#a855f7" />
+              </label>
+              <label>База
+                <select id="set-custom-mode" class="select">
+                  <option value="dark">Тёмная</option>
+                  <option value="light">Светлая</option>
+                </select>
+              </label>
+            </div>
+            <label class="stack">Фоновое изображение или GIF (ссылка http(s) или файл)
+              <input id="set-bg" class="input" placeholder="https://…/background.jpg" />
+            </label>
+            <label class="stack">Загрузить фото или GIF с компьютера
+              <input id="set-bg-file" class="input" type="file" accept="image/*,.gif,.apng,.webp" />
+            </label>
+            <p class="hint">GIF и анимированный WebP работают. Файл — до 12 МБ.</p>
+            <p class="hint">Прозрачность 100 % — виден только фон, панели остаются чуть заметными ради читаемости.</p>
+            <p class="hint">Затемнение текста помогает, когда фон светлый и шрифт плохо видно.</p>
+            <div class="row">
+              <button id="btn-save-bg" class="primary-btn">Применить фон</button>
+              <button id="btn-bg-bright" class="ghost-btn">Яркий фон</button>
+              <button id="btn-clear-bg" class="ghost-btn">Убрать фон</button>
+            </div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head">
+              <h2>Java</h2>
+              <button id="btn-detect-java" class="ghost-btn">Найти Java</button>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <button id="btn-install-java" class="primary-btn">Скачать Java для сборки</button>
+            </div>
+            <p class="hint">
+              Fluffy сам скачает Temurin JRE нужной версии. Своя Java — необязательна;
+              укажите папку JDK или bin\java.exe для активной сборки.
+            </p>
+            <div id="java-list" class="list"></div>
+            <div class="form-grid">
+              <label>Сборка
+                <select id="java-instance" class="select"></select>
+              </label>
+              <label>Своя Java
+                <input id="java-path" class="input" placeholder="C:\Program Files\Java\jdk-21" />
+              </label>
+            </div>
+            <div class="row">
+              <button id="btn-save-java" class="primary-btn">Сохранить Java</button>
+            </div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Моды</h2></div>
+            <label class="check">
+              <input id="set-auto-update" type="checkbox" />
+              Обновлять моды автоматически при запуске (иначе Fluffy только предложит обновление)
+            </label>
+            <label class="stack">API ключ CurseForge (для каталога CurseForge)
+              <input id="set-cf-key" class="input" placeholder="$2a$10$..." />
+            </label>
+            <p class="hint">Вставьте свой API ключ CurseForge (console.curseforge.com). Без ключа каталог CurseForge не работает, Modrinth работает всегда.</p>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Система</h2></div>
+            <label class="row" style="gap:8px">
+              <input id="set-autostart" type="checkbox" />
+              <span>Запускать Fluffy при старте Windows</span>
+            </label>
+            <div class="row">
+              <button id="btn-export-settings" class="ghost-btn">Экспорт настроек</button>
+            </div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Обновления</h2></div>
+            <p class="hint">Проверить последнюю версию Minecraft.</p>
+            <div class="row">
+              <button id="btn-check-mc" class="primary-btn">Проверить обновления Minecraft</button>
+            </div>
+            <p class="hint" id="mc-latest">—</p>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Обновление Fluffy</h2></div>
+            <p class="hint">Обновления проверяются при запуске и ставятся сами. Поле ниже — свой адрес манифеста; пустое = встроенный адрес Fluffy.</p>
+            <label class="stack">URL манифеста (необязательно)
+              <input id="set-update-endpoint" class="input" placeholder="https://github.com/…/releases/latest/download/latest.json" />
+            </label>
+            <label class="check">
+              <input id="set-auto-check-updates" type="checkbox" />
+              Проверять обновления при запуске
+            </label>
+            <div class="row">
+              <button id="btn-check-update" class="primary-btn">Проверить обновления Fluffy</button>
+              <button id="btn-install-update" class="ghost-btn" hidden>Установить обновление</button>
+            </div>
+            <p class="hint" id="update-status">—</p>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-head"><h2>Discord Rich Presence</h2></div>
+            <p class="hint">Показывает в Discord, что вы играете в Fluffy Launcher, с названием сборки и сервером. Работает автоматически: ID приложения уже встроен в лаунчер.</p>
+            <label class="check">
+              <input id="set-discord-enabled" type="checkbox" />
+              Показывать статус в Discord
+            </label>
+            <label class="stack" id="discord-client-id-label">Client ID приложения Discord (необязательно)
+              <input id="set-discord-client-id" class="input" placeholder="123456789012345678" />
+            </label>
+            <div class="row" id="discord-buttons">
+              <button id="btn-discord-connect" class="primary-btn">Подключить</button>
+              <button id="btn-discord-disconnect" class="ghost-btn">Отключить</button>
+            </div>
+            <p class="hint" id="discord-status">—</p>
+          </section>
+
+          <section class="card section-card about">
+            <div class="section-head"><h2>О Fluffy</h2></div>
+            <div class="about-grid">
+              <div><span class="muted">Версия</span><div id="about-version">—</div></div>
+              <div><span class="muted">Папка данных</span><div id="about-data" class="break">—</div></div>
+              <div><span class="muted">User-Agent Modrinth</span><div id="about-ua" class="break">—</div></div>
+            </div>
+            <p class="hint">Fluffy • лаунчер Minecraft. Ядро запуска — lighty-launcher.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+
+    <dialog id="instance-dialog" class="dialog">
+      <form id="instance-form">
+        <h2 id="instance-dialog-title">Новая сборка</h2>
+        <label class="stack">Название
+          <input id="f-name" class="input" required maxlength="60" placeholder="Моя сборка" />
+        </label>
+        <div class="form-grid">
+          <label>Minecraft
+            <input id="f-mc" class="input" value="1.21.1" required readonly />
+            <div class="mc-catalog">
+              <div class="mc-catalog-head">
+                <input id="mc-filter" class="input compact" type="search" placeholder="Фильтр версий…" autocomplete="off" />
+                <button type="button" id="mc-snapshots" class="ghost-btn small">Снапшоты</button>
+              </div>
+              <div id="mc-version-list" class="mc-version-list"></div>
+            </div>
+          </label>
+          <label>Загрузчик
+            <select id="f-loader" class="select">
+              <option value="fabric">Fabric</option>
+              <option value="quilt">Quilt</option>
+              <option value="neoforge">NeoForge</option>
+              <option value="forge">Forge</option>
+              <option value="vanilla">Vanilla</option>
+            </select>
+          </label>
+          <label>Версия загрузчика
+            <input id="f-loader-version" class="input" placeholder="0.16.9" list="f-loader-versions" />
+            <datalist id="f-loader-versions"></datalist>
+          </label>
+          <label>Память: <span id="f-memory-label">4 ГБ</span>
+            <input id="f-memory" class="range" type="range" min="1024" max="16384" step="512" value="4096" />
+          </label>
+          <label class="check">
+            <input id="f-aikar" type="checkbox" checked />
+            Флаги Aikar (ровнее FPS)
+          </label>
+        </div>
+        <p class="hint">Версия загрузчика подставится сама — можно сразу нажимать «Создать».</p>
+        <label class="stack">Своя Java (необязательно)
+          <input id="f-java" class="input" placeholder="C:\Program Files\Java\jdk-21" />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="btn-cancel-instance" class="ghost-btn">Отмена</button>
+          <button type="submit" class="primary-btn" id="btn-submit-instance">Создать</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="crash-dialog" class="dialog">
+      <h2>Что случилось</h2>
+      <div id="crash-hints" class="list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="ghost-btn" data-action="close-crash">Закрыть</button>
+      </div>
+    </dialog>
+
+    <dialog id="shot-dialog" class="dialog shot-dialog">
+      <img id="shot-image" alt="Скриншот" />
+      <div class="shot-dialog-foot">
+        <span id="shot-name" class="muted break"></span>
+        <div class="row">
+          <button class="ghost-btn" type="button" data-action="delete-shot">Удалить</button>
+          <button class="ghost-btn" type="button" data-action="close-shot">Закрыть</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="ctx-menu" class="ctx-menu" role="menu" hidden></div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
