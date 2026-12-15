@@ -121,7 +121,9 @@ pub struct Instance {
     pub aikar_flags: bool,
     /// Необязательный путь к системной Java (папка JDK или bin\java.exe).
     pub java_path: Option<String>,
-    /// URL .mrpack, установленного в сборку.
+    /// URL иконки сборки (аватар), необязательно — для модпаков из каталога.
+    #[serde(default)]
+    pub icon_url: Option<String>,
     pub mrpack_url: Option<String>,
     pub created_at: u64,
     #[serde(default)]
@@ -147,6 +149,7 @@ impl Default for Instance {
             memory_mb: 4096,
             aikar_flags: false,
             java_path: None,
+            icon_url: None,
             mrpack_url: None,
             created_at: 0,
             last_played: 0,

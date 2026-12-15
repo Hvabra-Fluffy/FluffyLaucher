@@ -402,7 +402,7 @@ function renderSidebar() {
           (inst) => `
       <button class="side-item${active && inst.id === active.id ? " active" : ""}"
               data-action="select" data-id="${esc(inst.id)}" title="${esc(inst.name)}">
-        <span class="side-avatar">${initial(inst.name)}</span>
+        <span class="side-avatar">${inst.icon_url ? `<img src="${esc(inst.icon_url)}" alt="" loading="lazy">` : initial(inst.name)}</span>
         <span class="side-meta">
           <span class="side-name">${esc(inst.name)}</span>
           <span class="side-sub">${esc(loaderLabel(inst.loader))} • ${esc(inst.mc_version)}</span>
@@ -1355,6 +1355,41 @@ async function ensureModsInstance(mcVersion, loader) {
   return null;
 }
 
+async function createModpackInstance(mcVersion, loader, name, iconUrl) {
+  const mv = mcVersion || state.modsMcVersion || "1.21.1";
+  const ld = loader || state.modsLoader || "fabric";
+  let loaderVersion = "";
+  try {
+    const versions = await invoke("list_loader_versions", { mcVersion: mv, loader: ld });
+    if (Array.isArray(versions) && versions.length) loaderVersion = versions[0];
+  } catch (error) {
+    /* fallback */
+  }
+  if (!loaderVersion) {
+    loaderVersion = { fabric: "0.16.9", quilt: "0.27.1", forge: "52.0.28", neoforge: "21.1.66" }[ld] || "";
+  }
+  try {
+    const created = await invoke("create_instance", {
+      req: {
+        name: name || "Моя сборка " + mv,
+        mc_version: mv,
+        loader: ld,
+        loader_version: loaderVersion,
+        memory_mb: 4096,
+        aikar_flags: true,
+        java_path: null,
+        icon_url: iconUrl || null,
+      },
+    });
+    await refresh();
+    state.modsInstance = created.id;
+    return created;
+  } catch (error) {
+    toast(String(error), "error");
+    return null;
+  }
+}
+
 async function loadModsView() {
   syncModsProviderButtons();
   syncModsContentTypeButtons();
@@ -1520,12 +1555,14 @@ async function deleteInstance(id) {
 async function installMod(projectId, versionId) {
   const contentType = state.modsContentType || "mod";
   const isModpack = contentType === "modpack";
+  const hit = (state.hits || []).find((h) => h.project_id === projectId);
+  const modpackTitle = hit && hit.title ? hit.title : "Сборка " + (state.modsMcVersion || "1.21.1");
+  const modpackIcon = hit && hit.icon_url ? hit.icon_url : null;
   let inst = instanceById(state.modsInstance);
   if (isModpack) {
-    // Сборка создаётся только при скачивании сборки, как на Modrinth.
-    if (!inst || inst.mc_version !== state.modsMcVersion || inst.loader !== state.modsLoader) {
-      inst = await ensureModsInstance(state.modsMcVersion, state.modsLoader);
-    }
+    // Сборка создаётся автоматически при установке из каталога:
+    // имя и аватар берутся из карточки модпака.
+    inst = await createModpackInstance(state.modsMcVersion, state.modsLoader, modpackTitle, modpackIcon);
   }
   if (!inst) {
     toast("Сначала создайте сборку с выбранной версией и загрузчиком.", "warn");
@@ -1557,7 +1594,7 @@ async function installMod(projectId, versionId) {
         versionId: versionId || null,
       });
     }
-    toast("Установлено.");
+    toast("Установлено: " + (isModpack ? modpackTitle : (hit && hit.title ? hit.title : "мод")) + ".");
     if (isModpack) {
       await refresh();
     } else {

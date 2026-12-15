@@ -394,6 +394,8 @@ struct CreateInstanceRequest {
     #[serde(default)]
     aikar_flags: bool,
     java_path: Option<String>,
+    #[serde(default)]
+    icon_url: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -427,6 +429,7 @@ async fn create_instance(
             .java_path
             .map(|path| path.trim().to_string())
             .filter(|path| !path.is_empty()),
+        icon_url: req.icon_url.clone().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
         mrpack_url: None,
         created_at: store::now_secs(),
         last_played: 0,
