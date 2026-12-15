@@ -2354,11 +2354,13 @@ function bindUi() {
           if (status) status.textContent = "Обновлений нет.";
           const btn = byId("btn-install-update");
           if (btn) btn.hidden = true;
+          hideUpdateBanner();
           return;
         }
         if (status) status.textContent = `Доступна версия ${info.version} (текущая ${info.current_version}).`;
         const btn = byId("btn-install-update");
         if (btn) btn.hidden = false;
+        showUpdateBanner(info);
       } catch (e) {
         if (status) status.textContent = String(e);
         const btn = byId("btn-install-update");
@@ -2368,19 +2370,15 @@ function bindUi() {
   }
   const btnInstallUpdate = byId("btn-install-update");
   if (btnInstallUpdate) {
-    btnInstallUpdate.addEventListener("click", async () => {
-      btnInstallUpdate.disabled = true;
-      const status = byId("update-status");
-      if (status) status.textContent = "Скачиваю и устанавливаю…";
-      try {
-        await invoke("install_update");
-        toast("Обновление установлено. Fluffy перезапустится.");
-      } catch (e) {
-        toast(String(e), "error");
-        if (status) status.textContent = String(e);
-        btnInstallUpdate.disabled = false;
-      }
-    });
+    btnInstallUpdate.addEventListener("click", () => installPendingUpdate(btnInstallUpdate));
+  }
+  const btnBannerInstall = byId("btn-update-install");
+  if (btnBannerInstall) {
+    btnBannerInstall.addEventListener("click", () => installPendingUpdate(btnBannerInstall));
+  }
+  const btnBannerLater = byId("btn-update-later");
+  if (btnBannerLater) {
+    btnBannerLater.addEventListener("click", hideUpdateBanner);
   }
 
   byId("btn-detect-java").addEventListener("click", detectJava);
@@ -2637,6 +2635,35 @@ async function setupDragDrop() {
   });
 }
 
+/* Баннер новой версии сверху окна: «Установить» и «Позже». */
+function showUpdateBanner(info) {
+  const banner = byId("update-banner");
+  if (!banner) return;
+  const text = byId("update-banner-text");
+  if (text) text.textContent = `Доступна новая версия Fluffy ${info.version}`;
+  banner.hidden = false;
+}
+
+function hideUpdateBanner() {
+  const banner = byId("update-banner");
+  if (banner) banner.hidden = true;
+}
+
+async function installPendingUpdate(button) {
+  const btn = button || byId("btn-install-update");
+  if (btn) btn.disabled = true;
+  const status = byId("update-status");
+  if (status) status.textContent = "Скачиваю и устанавливаю…";
+  try {
+    await invoke("install_update");
+    toast("Обновление установлено. Fluffy перезапустится.");
+  } catch (e) {
+    toast(String(e), "error");
+    if (status) status.textContent = String(e);
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function init() {
   bindUi();
 
@@ -2657,7 +2684,7 @@ async function init() {
     if (state.boot.settings && state.boot.settings.auto_check_updates) {
       const endpoint = state.boot.settings.update_endpoint || null;
       const info = await invoke("check_update", { endpoint });
-      if (info) toast(`Доступна версия Fluffy ${info.version}. Откройте Настройки → Обновление Fluffy.`);
+      if (info) showUpdateBanner(info);
     }
   } catch (e) {
     /* ignore */
