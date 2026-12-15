@@ -6,13 +6,13 @@
 
 **Лёгкий лаунчер Minecraft для Windows: сборки, моды, оптимизация и автообновление — в одном окне.**
 
-[![Version](https://img.shields.io/badge/version-0.2.2-e9eff6?style=flat-square)](https://github.com/artemsagaten-coder/FluffyLaucher/releases)
+[![Version](https://img.shields.io/badge/version-0.2.3-e9eff6?style=flat-square)](https://github.com/Hvabra-Fluffy/FluffyLaucher/releases)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-3b82f6?style=flat-square)](#установка)
 [![Tauri](https://img.shields.io/badge/Tauri-2-ffc131?style=flat-square)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-lighty--launcher-orange?style=flat-square)](https://crates.io/crates/lighty-launcher)
 
-[**Скачать**](https://github.com/artemsagaten-coder/FluffyLaucher/releases/latest) · [Обновления](UPDATES.md) · [Вход Microsoft](MICROSOFT_AUTH.md) · [Конфиденциальность](PRIVACY.md)
+[**Скачать**](https://github.com/Hvabra-Fluffy/FluffyLaucher/releases/latest) · [Обновления](UPDATES.md) · [Вход Microsoft](MICROSOFT_AUTH.md) · [Конфиденциальность](PRIVACY.md)
 
 </div>
 
@@ -30,9 +30,9 @@
 
 ## Установка
 
-Готовые сборки лежат в разделе [**Releases**](https://github.com/artemsagaten-coder/FluffyLaucher/releases/latest).
+Готовые сборки лежат в разделе [**Releases**](https://github.com/Hvabra-Fluffy/FluffyLaucher/releases/latest).
 
-1. Скачайте `Fluffy_0.2.2_x64-setup.exe` и запустите.
+1. Скачайте `Fluffy_0.2.3_x64-setup.exe` и запустите.
 2. Windows покажет окно SmartScreen («Неизвестный издатель») — так бывает у программ без платной подписи кода. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
 3. Установите и откройте Fluffy. Обновления дальше приходят сами.
 

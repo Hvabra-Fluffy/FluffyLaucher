@@ -19,10 +19,10 @@
 
 ## Где лежат обновления
 
-Публичный репозиторий: https://github.com/artemsagaten-coder/FluffyLaucher
+Публичный репозиторий: https://github.com/Hvabra-Fluffy/FluffyLaucher
 
 Адрес встроен в программу (`plugins.updater.endpoints` в `src-tauri/tauri.conf.json`):
-`https://github.com/artemsagaten-coder/FluffyLaucher/releases/latest/download/latest.json`
+`https://github.com/Hvabra-Fluffy/FluffyLaucher/releases/latest/download/latest.json`
 
 В каждый релиз GitHub нужно прикрепить три файла: установщик, `.sig` и `latest.json`.
 Тег релиза — `v<версия>`, например `v0.2.0`.
@@ -53,7 +53,7 @@
      "platforms": {
        "windows-x86_64": {
          "signature": "ВСТАВИТЬ_СОДЕРЖИМОЕ_ФАЙЛА_SIG",
-         "url": "https://github.com/artemsagaten-coder/FluffyLaucher/releases/download/v0.2.1/Fluffy_0.2.1_x64-setup.exe"
+         "url": "https://github.com/Hvabra-Fluffy/FluffyLaucher/releases/download/v0.2.1/Fluffy_0.2.1_x64-setup.exe"
        }
      }
    }
