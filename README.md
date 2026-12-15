@@ -6,7 +6,7 @@
 
 **Лёгкий лаунчер Minecraft для Windows: сборки, моды, оптимизация и автообновление — в одном окне.**
 
-[![Version](https://img.shields.io/badge/version-0.2.0-e9eff6?style=flat-square)](https://github.com/artemsagaten-coder/FluffyLaucher/releases)
+[![Version](https://img.shields.io/badge/version-0.2.1-e9eff6?style=flat-square)](https://github.com/artemsagaten-coder/FluffyLaucher/releases)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-3b82f6?style=flat-square)](#установка)
 [![Tauri](https://img.shields.io/badge/Tauri-2-ffc131?style=flat-square)](https://tauri.app)
@@ -32,7 +32,7 @@
 
 Готовые сборки лежат в разделе [**Releases**](https://github.com/artemsagaten-coder/FluffyLaucher/releases/latest).
 
-1. Скачайте `Fluffy_0.2.0_x64-setup.exe` и запустите.
+1. Скачайте `Fluffy_0.2.1_x64-setup.exe` и запустите.
 2. Windows покажет окно SmartScreen («Неизвестный издатель») — так бывает у программ без платной подписи кода. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
 3. Установите и откройте Fluffy. Обновления дальше приходят сами.
 
