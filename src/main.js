@@ -875,13 +875,16 @@ async function loadCatalog(reset) {
     const hits =
       state.catalogProvider === "curseforge"
         ? await invoke("search_curseforge_mods", {
-            instanceId: inst.id,
+            mcVersion: inst.mc_version,
+            loader: inst.loader,
             query: catalog.query,
             offset: catalog.offset,
             limit: CATALOG_PAGE,
+            contentType: "mod",
           })
         : await invoke("search_mods", {
-            instanceId: inst.id,
+            mcVersion: inst.mc_version,
+            loader: inst.loader,
             query: catalog.query,
             offset: catalog.offset,
             limit: CATALOG_PAGE,
@@ -1287,18 +1290,22 @@ async function searchMods() {
   }
 }
 
-const COMMON_MC_VERSIONS = ["1.21.1", "1.20.6", "1.20.4", "1.20.1", "1.19.4", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.12.2"];
+const COMMON_MC_VERSIONS = ["26.2", "1.21.1", "1.20.6", "1.20.4", "1.20.1", "1.19.4", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.12.2"];
 
 function syncModsMcVersionSelect() {
   const select = byId("mods-mc-version");
   if (!select) return;
-  select.innerHTML = COMMON_MC_VERSIONS
+  const list = state.mcVersions.length
+    ? state.mcVersions.filter((v) => !isSnapshotKind(v.kind)).map((v) => v.id)
+    : COMMON_MC_VERSIONS;
+  select.innerHTML = list
     .map((v) => `<option value="${esc(v)}">${esc(v)}</option>`)
     .join("");
-  if (Array.from(select.options).some((o) => o.value === state.modsMcVersion)) {
-    select.value = state.modsMcVersion;
-  } else if (select.options.length) {
-    state.modsMcVersion = select.options[0].value;
+  const current = state.modsMcVersion || select.value;
+  if (list.includes(current)) {
+    select.value = current;
+  } else if (list.length) {
+    state.modsMcVersion = list[0];
     select.value = state.modsMcVersion;
   }
 }
@@ -1864,6 +1871,7 @@ async function loadMinecraftVersions() {
       kind: String(v.kind || "release"),
     }));
     renderMcVersions();
+    syncModsMcVersionSelect();
   } catch (error) {
     /* Оставляем статический список как запасной. */
   }
